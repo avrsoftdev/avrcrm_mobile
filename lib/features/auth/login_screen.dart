@@ -139,7 +139,7 @@ class _LoginScreenState extends State<LoginScreen> {
                           ),
                           const SizedBox(height: 4),
                           Text(
-                            'Use your company email or employee User ID',
+                            'Use your company or customer portal email, or employee User ID',
                             style: TextStyle(
                               fontSize: 13,
                               color:
@@ -151,10 +151,12 @@ class _LoginScreenState extends State<LoginScreen> {
                             Container(
                               padding: const EdgeInsets.all(10),
                               decoration: BoxDecoration(
-                                color: AppTheme.destructive.withValues(alpha: 0.1),
+                                color:
+                                    AppTheme.destructive.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(10),
                                 border: Border.all(
-                                  color: AppTheme.destructive.withValues(alpha: 0.3),
+                                  color: AppTheme.destructive
+                                      .withValues(alpha: 0.3),
                                 ),
                               ),
                               child: Row(

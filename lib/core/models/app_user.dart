@@ -22,8 +22,7 @@ extension AppRoleX on AppRole {
     }
   }
 
-  bool get isAdmin =>
-      this == AppRole.superAdmin || this == AppRole.tenantAdmin;
+  bool get isAdmin => this == AppRole.superAdmin || this == AppRole.tenantAdmin;
 
   bool get isEmployee => this == AppRole.employee;
 
@@ -150,9 +149,11 @@ AppUser mapProfileToAppUser(
       ? _profileText(profile, 'role_label')
       : _profileText(profile, 'roleLabel');
   final dashboardRaw = _profileText(profile, 'dashboard');
-  final dashboard = dashboardRaw == 'employee' || role == AppRole.employee
-      ? 'employee'
-      : 'tenant';
+  final dashboard = role == AppRole.customer || dashboardRaw == 'customer'
+      ? 'customer'
+      : dashboardRaw == 'employee' || role == AppRole.employee
+          ? 'employee'
+          : 'tenant';
 
   final name = _profileText(profile, 'full_name').isNotEmpty
       ? _profileText(profile, 'full_name')

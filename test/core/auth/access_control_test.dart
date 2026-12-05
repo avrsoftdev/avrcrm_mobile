@@ -40,16 +40,21 @@ void main() {
       );
     });
 
-    test('denies customer and unknown roles', () {
+    test('routes customers to the customer dashboard and denies unknown roles',
+        () {
       expect(
         AccessControl.homeTarget(buildUser(role: AppRole.customer)),
-        AuthHomeTarget.denied,
+        AuthHomeTarget.customerDashboard,
       );
       expect(
         AccessControl.homeTarget(buildUser(role: AppRole.unknown)),
         AuthHomeTarget.denied,
       );
       expect(AccessControl.homeTarget(null), AuthHomeTarget.login);
+      expect(
+        AccessControl.canUseCrm(buildUser(role: AppRole.customer)),
+        isFalse,
+      );
     });
 
     test('inactive users are treated as signed out for routing', () {
@@ -70,7 +75,8 @@ void main() {
         isFalse,
       );
       expect(AccessControl.canAccessModule(employee, 'leads'), isTrue);
-      expect(AccessControl.canAccessModule(employee, 'product-modules'), isFalse);
+      expect(
+          AccessControl.canAccessModule(employee, 'product-modules'), isFalse);
     });
 
     test('tenant scoping requires a non-empty tenant id', () {

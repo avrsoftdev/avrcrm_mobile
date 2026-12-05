@@ -20,11 +20,17 @@ class AuthProvider extends ChangeNotifier {
   AuthProvider({
     AuthService? authService,
     SupabaseClient? client,
+    Future<AppUser?> Function(User authUser)? profileLoader,
+    Future<String?> Function(String identifier)? emailResolver,
   })  : _auth = authService ?? AuthService(client: client),
-        _db = client ?? Supabase.instance.client;
+        _db = client,
+        _profileLoader = profileLoader,
+        _emailResolver = emailResolver;
 
   final AuthService _auth;
-  final SupabaseClient _db;
+  final SupabaseClient? _db;
+  final Future<AppUser?> Function(User authUser)? _profileLoader;
+  final Future<String?> Function(String identifier)? _emailResolver;
 
   AppUser? _user;
   bool _loading = true;
@@ -54,12 +60,19 @@ class AuthProvider extends ChangeNotifier {
           await _auth.signOut();
           _user = null;
           _error = 'This account is inactive. Contact your administrator.';
-        } else if (_user != null && !_user!.role.canUseCrm) {
+        } else if (_user != null &&
+            _user!.role != AppRole.customer &&
+            !_user!.role.canUseCrm) {
           await _auth.signOut();
-          _error = _user!.role == AppRole.customer
-              ? 'Customer accounts cannot sign in to the CRM mobile app.'
-              : 'This account does not have a valid CRM role. Contact your administrator.';
+          _error =
+              'This account does not have a valid CRM role. Contact your administrator.';
           _user = null;
+        } else if (_user?.role == AppRole.customer &&
+            !AccessControl.hasValidTenant(_user)) {
+          await _auth.signOut();
+          _user = null;
+          _error =
+              'This customer account is missing a tenant assignment. Contact your CRM administrator.';
         }
       }
     } catch (e) {
@@ -125,28 +138,19 @@ class AuthProvider extends ChangeNotifier {
         );
       }
 
-      if (profile.role == AppRole.customer) {
-        await _auth.signOut();
-        _user = null;
-        _loading = false;
-        notifyListeners();
-        return const AuthResult(
-          error: 'Customer accounts cannot sign in to the CRM mobile app.',
-        );
-      }
-
-      if (profile.role == AppRole.unknown || !profile.role.canUseCrm) {
+      if (profile.role == AppRole.unknown ||
+          (profile.role != AppRole.customer && !profile.role.canUseCrm)) {
         await _auth.signOut();
         _user = null;
         _loading = false;
         notifyListeners();
         return const AuthResult(
           error:
-              'This account does not have a valid CRM role. Contact your administrator.',
+              'This account has an unexpected role and cannot sign in. Contact your administrator.',
         );
       }
 
-      // Employees must have a tenant for scoped queries; admins likewise.
+      // All accounts require a tenant assignment before accessing workspace data.
       if (!AccessControl.hasValidTenant(profile)) {
         await _auth.signOut();
         _user = null;
@@ -167,7 +171,9 @@ class AuthProvider extends ChangeNotifier {
       _loading = false;
       _error = e.message;
       notifyListeners();
-      return AuthResult(error: e.message.isNotEmpty ? e.message : 'Invalid email or password.');
+      return AuthResult(
+          error:
+              e.message.isNotEmpty ? e.message : 'Invalid email or password.');
     } catch (e) {
       _user = null;
       _loading = false;
@@ -192,10 +198,12 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<String?> _resolveEmail(String identifier) async {
+    final resolver = _emailResolver;
+    if (resolver != null) return resolver(identifier);
     if (identifier.contains('@')) return identifier.toLowerCase();
 
     try {
-      final data = await _db.rpc(
+      final data = await (_db ?? Supabase.instance.client).rpc(
         'lookup_email_by_login_id',
         params: {'p_login_id': identifier},
       );
@@ -211,8 +219,11 @@ class AuthProvider extends ChangeNotifier {
   }
 
   Future<AppUser?> _loadProfile(User authUser) async {
+    final loader = _profileLoader;
+    if (loader != null) return loader(authUser);
+
     try {
-      final data = await _db
+      final data = await (_db ?? Supabase.instance.client)
           .from('profiles')
           .select()
           .eq('id', authUser.id)

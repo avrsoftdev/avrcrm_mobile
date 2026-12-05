@@ -71,5 +71,16 @@ void main() {
       expect(user.department, 'Support');
       expect(user.tenantId, 't-1');
     });
+
+    test('assigns customer dashboard for customer role', () {
+      final user = mapProfileToAppUser({
+        'id': 'customer-1',
+        'role': 'customer',
+        'tenant_id': 'tenant-1',
+      });
+
+      expect(user.role, AppRole.customer);
+      expect(user.dashboard, 'customer');
+    });
   });
 }

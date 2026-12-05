@@ -15,7 +15,7 @@ class AccessControl {
   static bool isEmployee(AppUser? user) =>
       user != null && user.active && user.role.isEmployee;
 
-  /// CRM mobile access: admins and employees only. Customers and unknown roles denied.
+  /// CRM workspace access: admins and employees only.
   static bool canUseCrm(AppUser? user) =>
       user != null && user.active && user.role.canUseCrm;
 
@@ -41,6 +41,7 @@ class AccessControl {
   /// Safe home target after successful CRM sign-in.
   static AuthHomeTarget homeTarget(AppUser? user) {
     if (user == null || !user.active) return AuthHomeTarget.login;
+    if (user.role == AppRole.customer) return AuthHomeTarget.customerDashboard;
     if (!user.role.canUseCrm) return AuthHomeTarget.denied;
     if (user.role.isEmployee) {
       // Employees without a resolvable department still get the restricted dashboard.
@@ -55,5 +56,6 @@ enum AuthHomeTarget {
   login,
   adminHome,
   employeeDashboard,
+  customerDashboard,
   denied,
 }

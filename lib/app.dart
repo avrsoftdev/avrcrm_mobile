@@ -6,6 +6,7 @@ import 'core/auth/auth_provider.dart';
 import 'core/theme/theme_provider.dart';
 import 'features/auth/login_screen.dart';
 import 'features/dashboard/dashboard_screen.dart';
+import 'features/dashboard/customer_dashboard_screen.dart';
 import 'features/dashboard/employee_shell.dart';
 import 'features/dashboard/home_shell.dart';
 
@@ -202,6 +203,8 @@ class AuthGate extends StatelessWidget {
         return const HomeShell();
       case AuthHomeTarget.employeeDashboard:
         return const EmployeeShell();
+      case AuthHomeTarget.customerDashboard:
+        return const CustomerDashboardScreen();
       case AuthHomeTarget.denied:
         return AccessDeniedScreen(
           message: auth.error ??
