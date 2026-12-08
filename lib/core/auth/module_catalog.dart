@@ -11,6 +11,7 @@ import '../../features/notifications/notifications_screen.dart';
 import '../../features/orders/orders_screen.dart';
 import '../../features/opportunities/opportunities_screen.dart';
 import '../../features/products/products_screen.dart';
+import '../../features/quality/quality_management_screen.dart';
 import '../../features/sales/invoices_screen.dart';
 import '../../features/sales/quotations_screen.dart';
 import '../../features/sales/sales_orders_screen.dart';
@@ -101,6 +102,11 @@ const Map<ModuleKey, ModuleMeta> kModuleCatalog = {
     title: 'Notifications',
     icon: Icons.notifications_outlined,
   ),
+  'quality': ModuleMeta(
+    key: 'quality',
+    title: 'Quality',
+    icon: Icons.fact_check_outlined,
+  ),
 };
 
 Widget? buildModuleScreen(ModuleKey key) {
@@ -135,6 +141,8 @@ Widget? buildModuleScreen(ModuleKey key) {
       return const InventoryScreen();
     case 'notifications':
       return const NotificationsScreen();
+    case 'quality':
+      return const QualityManagementScreen();
     default:
       return null;
   }

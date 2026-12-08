@@ -44,6 +44,16 @@ void main() {
       expect(employeeCanAccessModule(user, 'sales-orders'), isFalse);
     });
 
+    test('quality employees can open quality management tools', () {
+      final user = employee(
+        department: 'Quality Assurance',
+        roleLabel: 'Quality Engineer',
+      );
+      expect(employeeDepartment(user), 'quality');
+      expect(employeeCanAccessModule(user, 'quality'), isTrue);
+      expect(employeeAllowedModules(user), contains('quality'));
+    });
+
     test('finance employees see invoice modules', () {
       final user = employee(department: 'Finance', roleLabel: 'Accountant');
       expect(employeeDepartment(user), 'finance');

@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 
 import '../orders/orders_screen.dart';
+import '../quality/quality_management_screen.dart';
 import 'all_feature_screens.dart';
 
 class ProductModulesScreen extends StatelessWidget {
@@ -11,6 +12,9 @@ class ProductModulesScreen extends StatelessWidget {
   Widget? sidebarScreenFor(String section, String item) {
     if (section == 'Sales & Invoicing' && item == 'Orders') {
       return const OrdersScreen();
+    }
+    if (section == 'Quality Management' && item == 'Quality Management') {
+      return const QualityManagementScreen();
     }
     final target = switch ('$section::$item') {
       'Finance::Invoices' => ('Sales & Invoicing', 'Invoices'),
@@ -227,6 +231,13 @@ class ProductModulesScreen extends StatelessWidget {
         'Admin Panel',
         'Activity Logs',
         'Approval Workflows'
+      ]
+    },
+    {
+      'name': 'Quality Management',
+      'icon': Icons.fact_check_rounded,
+      'features': [
+        'Quality Management',
       ]
     },
     {
@@ -467,6 +478,8 @@ class ProductModulesScreen extends StatelessWidget {
         return const MobileAndWebMobileDashboardScreen();
       case 'Mobile & Web::Mobile Notifications':
         return const MobileAndWebMobileNotificationsScreen();
+      case 'Quality Management::Quality Management':
+        return const QualityManagementScreen();
       case 'Security::User Management':
         return const SecurityUserManagementScreen();
       case 'Security::Role-Based Access':

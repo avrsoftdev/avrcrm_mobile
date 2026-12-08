@@ -56,3 +56,22 @@ The Firebase web/android API key in `firebase_options.dart` is configuration, no
 - Use Cloud Functions for administrative user creation and sensitive operations.
 - Add Storage only when document/logo uploads are required.
 - Enable scheduled backups/export for production data.
+
+## Quality Management
+
+Quality Management uses the app's existing Supabase client, authenticated session,
+and tenant assignment from `profiles` (`tenant_id`, with `company_id` as a
+compatibility fallback). It does not configure another Supabase project.
+
+Before opening the feature, apply
+[`supabase/migrations/202612050001_quality_management.sql`](supabase/migrations/202612050001_quality_management.sql)
+to the same Supabase project already configured by the app. Apply it through the
+project's Supabase SQL Editor or the existing linked Supabase CLI environment.
+The migration creates the quality issue, comment, inspection, CAPA, notification,
+and per-tenant workflow status tables; tenant-scoped RLS; indexes; notification
+triggers; and a private `quality-inspection-photos` storage bucket with
+tenant/user path policies.
+Inspection photos are limited to 10 MB per image.
+
+No Supabase project credentials or service-role key are needed in the mobile
+client for this feature.

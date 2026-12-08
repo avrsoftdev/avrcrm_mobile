@@ -308,6 +308,12 @@ class SettingsScreen extends StatelessWidget {
         'Production',
       ]
     ),
+    'Quality Management': (
+      Icons.fact_check_outlined,
+      [
+        'Quality Management',
+      ]
+    ),
     'HR & Marketing': (
       Icons.campaign_outlined,
       [

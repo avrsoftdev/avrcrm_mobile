@@ -64,8 +64,8 @@ const Map<String, EmployeeDepartmentConfig> kEmployeeDepartments = {
       'Work assigned follow-ups',
       'Record customer communications',
     ],
-    modules: ['support', 'activities', 'customers', 'contacts'],
-    dataTables: ['tickets', 'tasks', 'activities'],
+    modules: ['support', 'activities', 'customers', 'contacts', 'quality'],
+    dataTables: ['tickets', 'tasks', 'activities', 'quality_issues'],
   ),
   'marketing': EmployeeDepartmentConfig(
     key: 'marketing',
@@ -123,8 +123,8 @@ const Map<String, EmployeeDepartmentConfig> kEmployeeDepartments = {
       'Check material availability',
       'Track work order progress',
     ],
-    modules: ['products', 'inventory'],
-    dataTables: ['production_orders', 'products', 'sales_orders'],
+    modules: ['products', 'inventory', 'quality'],
+    dataTables: ['production_orders', 'products', 'sales_orders', 'quality_issues'],
   ),
   'operations': EmployeeDepartmentConfig(
     key: 'operations',
@@ -137,8 +137,8 @@ const Map<String, EmployeeDepartmentConfig> kEmployeeDepartments = {
       'Coordinate purchase orders',
       'Resolve fulfillment exceptions',
     ],
-    modules: ['inventory', 'products', 'orders', 'sales-orders'],
-    dataTables: ['products', 'purchase_orders', 'orders', 'sales_orders'],
+    modules: ['inventory', 'products', 'orders', 'sales-orders', 'quality'],
+    dataTables: ['products', 'purchase_orders', 'orders', 'sales_orders', 'quality_issues'],
   ),
   'procurement': EmployeeDepartmentConfig(
     key: 'procurement',
@@ -169,6 +169,20 @@ const Map<String, EmployeeDepartmentConfig> kEmployeeDepartments = {
     modules: ['activities'],
     dataTables: ['integrations'],
   ),
+  'quality': EmployeeDepartmentConfig(
+    key: 'quality',
+    label: 'Quality',
+    summary:
+        'A quality workspace for issue resolution, inspections, and corrective follow-up.',
+    workflowTitle: 'Quality workflow',
+    workflow: [
+      'Review assigned quality issues',
+      'Record inspection results',
+      'Verify corrective and preventive actions',
+    ],
+    modules: ['quality', 'activities', 'products', 'inventory'],
+    dataTables: ['quality_issues', 'quality_inspections', 'quality_actions'],
+  ),
 };
 
 const Map<String, String> kTableLabels = {
@@ -192,6 +206,9 @@ const Map<String, String> kTableLabels = {
   'purchase_orders': 'Purchase orders',
   'purchase_bills': 'Purchase bills',
   'vendor_payments': 'Vendor payments',
+  'quality_issues': 'Quality issues',
+  'quality_inspections': 'Quality inspections',
+  'quality_actions': 'Corrective and preventive actions',
 };
 
 String normalizeDepartment(String value) {
@@ -205,6 +222,9 @@ String normalizeDepartment(String value) {
   if (RegExp(r'human resource|\bhr\b').hasMatch(normalized)) return 'hr';
   if (RegExp(r'production|manufactur').hasMatch(normalized))
     return 'production';
+  if (RegExp(r'\bquality\b|\bqa\b|\bqc\b').hasMatch(normalized)) {
+    return 'quality';
+  }
   if (RegExp(r'operation|logistic|warehouse').hasMatch(normalized)) {
     return 'operations';
   }
