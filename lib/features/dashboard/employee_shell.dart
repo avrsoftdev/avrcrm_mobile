@@ -45,6 +45,14 @@ class _EmployeeShellState extends State<EmployeeShell> {
               selectedIcon: moduleIcon(key),
             ),
           ),
+      if (modules.contains('donations') &&
+          !modules.take(3).contains('donations'))
+        _EmployeeDest(
+          key: 'donations',
+          label: moduleTitle('donations'),
+          icon: moduleIcon('donations'),
+          selectedIcon: moduleIcon('donations'),
+        ),
     ];
 
     final safeIndex = _index.clamp(0, destinations.length - 1);

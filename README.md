@@ -75,3 +75,20 @@ Inspection photos are limited to 10 MB per image.
 
 No Supabase project credentials or service-role key are needed in the mobile
 client for this feature.
+
+## Contributors & Donations
+
+The mobile Donations area uses the app's existing Supabase client, signed-in
+session, and tenant assignment from the authenticated CRM profile. Before using
+it, ensure the CRM's existing `supabase/donations_module.sql` has been applied
+to that same Supabase project. This supplies the donor, fund, campaign,
+donation, pledge, recurring-donation, and receipt tables plus the
+`create_donation` RPC and tenant-scoped RLS policies. Do not configure another
+project or add service-role credentials to the app.
+
+The mobile client calls `create_donation` for donation submissions; the RPC
+remains responsible for receipt creation, ledger posting, and fund/pledge
+totals. Donors and pledges use the existing tables and are refreshed after
+successful saves. A receipt PDF is generated from the saved receipt and
+donation records and can be shared from the device; email status is shown only
+when the receipt's `emailed_at` field is set.

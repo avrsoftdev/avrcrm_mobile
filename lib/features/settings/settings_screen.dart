@@ -5,6 +5,7 @@ import '../../core/auth/access_control.dart';
 import '../../core/auth/auth_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_provider.dart';
+import '../donations/donations_screen.dart';
 import '../support/support_screen.dart';
 import '../modules/product_modules_screen.dart';
 import '../settings/user_management_screen.dart';
@@ -84,6 +85,19 @@ class SettingsScreen extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 20),
+          if (AccessControl.canAccessModule(user, 'donations'))
+            _menuTile(
+              context,
+              Icons.volunteer_activism_outlined,
+              'Contributors & Donations',
+              () => _push(
+                context,
+                const RoleAccessGuard(
+                  module: 'donations',
+                  child: DonationsScreen(),
+                ),
+              ),
+            ),
           if (isAdmin) ...[
             _sectionLabel(context, 'CRM Website'),
             for (final section in _sidebarSections.entries)
@@ -265,6 +279,7 @@ class SettingsScreen extends StatelessWidget {
       [
         'Accounting',
         'Invoices',
+        'Donations',
         'Payment Tracking',
         'Outstanding',
         'Recurring Invoices',

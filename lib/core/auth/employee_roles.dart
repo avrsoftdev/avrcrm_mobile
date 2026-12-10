@@ -94,8 +94,13 @@ const Map<String, EmployeeDepartmentConfig> kEmployeeDepartments = {
       'Reconcile accounting activity',
       'Track payment follow-up',
     ],
-    modules: ['invoices', 'quotations', 'orders', 'sales-orders'],
-    dataTables: ['invoices', 'accounting_accounts', 'journal_entries'],
+    modules: ['invoices', 'quotations', 'orders', 'sales-orders', 'donations'],
+    dataTables: [
+      'invoices',
+      'accounting_accounts',
+      'journal_entries',
+      'donations',
+    ],
   ),
   'hr': EmployeeDepartmentConfig(
     key: 'hr',
@@ -124,7 +129,12 @@ const Map<String, EmployeeDepartmentConfig> kEmployeeDepartments = {
       'Track work order progress',
     ],
     modules: ['products', 'inventory', 'quality'],
-    dataTables: ['production_orders', 'products', 'sales_orders', 'quality_issues'],
+    dataTables: [
+      'production_orders',
+      'products',
+      'sales_orders',
+      'quality_issues'
+    ],
   ),
   'operations': EmployeeDepartmentConfig(
     key: 'operations',
@@ -138,7 +148,13 @@ const Map<String, EmployeeDepartmentConfig> kEmployeeDepartments = {
       'Resolve fulfillment exceptions',
     ],
     modules: ['inventory', 'products', 'orders', 'sales-orders', 'quality'],
-    dataTables: ['products', 'purchase_orders', 'orders', 'sales_orders', 'quality_issues'],
+    dataTables: [
+      'products',
+      'purchase_orders',
+      'orders',
+      'sales_orders',
+      'quality_issues'
+    ],
   ),
   'procurement': EmployeeDepartmentConfig(
     key: 'procurement',
@@ -286,12 +302,23 @@ EmployeeDepartmentConfig employeeDepartmentConfig(AppUser? user) {
 bool employeeCanAccessModule(AppUser? user, ModuleKey module) {
   if (user == null || user.role != AppRole.employee) return false;
   if (module == 'dashboard') return true;
+  if (module == 'donations' &&
+      RegExp(r'donation|finance|fundraising', caseSensitive: false)
+          .hasMatch(user.roleLabel)) {
+    return true;
+  }
   return employeeDepartmentConfig(user).modules.contains(module);
 }
 
 List<ModuleKey> employeeAllowedModules(AppUser? user) {
   if (user == null || user.role != AppRole.employee) return const [];
-  return List<ModuleKey>.from(employeeDepartmentConfig(user).modules);
+  final modules = List<ModuleKey>.from(employeeDepartmentConfig(user).modules);
+  if (RegExp(r'donation|finance|fundraising', caseSensitive: false)
+          .hasMatch(user.roleLabel) &&
+      !modules.contains('donations')) {
+    modules.add('donations');
+  }
+  return modules;
 }
 
 /// Admin-only modules that employees must never reach via navigation shortcuts.

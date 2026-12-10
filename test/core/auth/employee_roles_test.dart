@@ -58,6 +58,8 @@ void main() {
       final user = employee(department: 'Finance', roleLabel: 'Accountant');
       expect(employeeDepartment(user), 'finance');
       expect(employeeCanAccessModule(user, 'invoices'), isTrue);
+      expect(employeeCanAccessModule(user, 'donations'), isTrue);
+      expect(employeeAllowedModules(user), contains('donations'));
       expect(employeeCanAccessModule(user, 'leads'), isFalse);
     });
 

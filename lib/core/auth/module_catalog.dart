@@ -3,6 +3,7 @@ import 'package:flutter/material.dart';
 import '../../features/activities/activities_screen.dart';
 import '../../features/contacts/contacts_screen.dart';
 import '../../features/customers/customers_screen.dart';
+import '../../features/donations/donations_screen.dart';
 import '../../features/employees/employees_screen.dart';
 import '../../features/inventory/inventory_screen.dart';
 import '../../features/leads/leads_screen.dart';
@@ -107,6 +108,11 @@ const Map<ModuleKey, ModuleMeta> kModuleCatalog = {
     title: 'Quality',
     icon: Icons.fact_check_outlined,
   ),
+  'donations': ModuleMeta(
+    key: 'donations',
+    title: 'Donations',
+    icon: Icons.volunteer_activism_outlined,
+  ),
 };
 
 Widget? buildModuleScreen(ModuleKey key) {
@@ -143,6 +149,8 @@ Widget? buildModuleScreen(ModuleKey key) {
       return const NotificationsScreen();
     case 'quality':
       return const QualityManagementScreen();
+    case 'donations':
+      return const DonationsScreen();
     default:
       return null;
   }

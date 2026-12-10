@@ -2,6 +2,7 @@ import 'package:flutter/material.dart';
 
 import '../orders/orders_screen.dart';
 import '../quality/quality_management_screen.dart';
+import '../donations/donations_screen.dart';
 import 'all_feature_screens.dart';
 
 class ProductModulesScreen extends StatelessWidget {
@@ -18,6 +19,7 @@ class ProductModulesScreen extends StatelessWidget {
     }
     final target = switch ('$section::$item') {
       'Finance::Invoices' => ('Sales & Invoicing', 'Invoices'),
+      'Finance::Donations' => ('Sales & Invoicing', 'Donations'),
       'Finance::Payment Tracking' => ('Sales & Invoicing', 'Payment Tracking'),
       'Finance::Outstanding' => ('Sales & Invoicing', 'Outstanding Reports'),
       'Finance::Recurring Invoices' => (
@@ -108,6 +110,7 @@ class ProductModulesScreen extends StatelessWidget {
         'Orders',
         'Sales Orders',
         'Invoices',
+        'Donations',
         'Payment Tracking',
         'Outstanding Reports',
         'Invoice Templates',
@@ -350,6 +353,8 @@ class ProductModulesScreen extends StatelessWidget {
         return const SalesAndInvoicingSalesOrdersScreen();
       case 'Sales & Invoicing::Invoices':
         return const SalesAndInvoicingInvoicesScreen();
+      case 'Sales & Invoicing::Donations':
+        return const DonationsScreen();
       case 'Sales & Invoicing::Payment Tracking':
         return const SalesAndInvoicingPaymentTrackingScreen();
       case 'Sales & Invoicing::Outstanding Reports':
