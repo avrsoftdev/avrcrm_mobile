@@ -3,6 +3,8 @@ import 'package:flutter/material.dart';
 import '../orders/orders_screen.dart';
 import '../quality/quality_management_screen.dart';
 import '../donations/donations_screen.dart';
+import '../payroll/payroll_management_screen.dart';
+import '../payroll/payslips_screen.dart';
 import 'all_feature_screens.dart';
 
 class ProductModulesScreen extends StatelessWidget {
@@ -54,6 +56,8 @@ class ProductModulesScreen extends StatelessWidget {
           'HR / HR-One',
           'Employee Management'
         ),
+      'HR & Marketing::Payroll Management' => ('HR / HR-One', 'Payroll'),
+      'HR & Marketing::Payslips' => ('HR / HR-One', 'Payslips'),
       'HR & Marketing::Attendance' => ('HR / HR-One', 'Attendance'),
       'HR & Marketing::Recruitment' => ('HR / HR-One', 'Recruitment'),
       'HR & Marketing::Templates' => ('Templates', 'Custom Templates'),
@@ -428,9 +432,9 @@ class ProductModulesScreen extends StatelessWidget {
       case 'HR / HR-One::Holiday Management':
         return const HrHrOneHolidayManagementScreen();
       case 'HR / HR-One::Payroll':
-        return const HrHrOnePayrollScreen();
+        return const PayrollManagementScreen();
       case 'HR / HR-One::Payslips':
-        return const HrHrOnePayslipsScreen();
+        return const PayslipsScreen();
       case 'HR / HR-One::Employee Documents':
         return const HrHrOneEmployeeDocumentsScreen();
       case 'HR / HR-One::Performance Management':

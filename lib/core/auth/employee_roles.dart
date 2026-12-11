@@ -265,7 +265,7 @@ String employeeDepartment(AppUser? user) {
 EmployeeDepartmentConfig employeeDepartmentConfig(AppUser? user) {
   final key = employeeDepartment(user);
   final configured = kEmployeeDepartments[key];
-  if (configured != null) return configured;
+  if (configured != null) return _withPayslips(configured);
 
   final roleLabel = user?.roleLabel.trim().isNotEmpty == true
       ? user!.roleLabel.trim()
@@ -294,14 +294,32 @@ EmployeeDepartmentConfig employeeDepartmentConfig(AppUser? user) {
             'Coordinate department handoffs',
           ],
     // Restrict unknown departments to a safe default — never grant admin modules.
-    modules: const ['activities'],
+    modules: const ['activities', 'payslips'],
     dataTables: const ['tasks'],
   );
 }
 
+EmployeeDepartmentConfig _withPayslips(EmployeeDepartmentConfig config) =>
+    EmployeeDepartmentConfig(
+      key: config.key,
+      label: config.label,
+      dashboardTitle: config.dashboardTitle,
+      summary: config.summary,
+      workflowTitle: config.workflowTitle,
+      workflow: config.workflow,
+      modules: [
+        ...config.modules,
+        if (config.key == 'hr') 'payroll',
+        'payslips',
+      ],
+      dataTables: config.dataTables,
+    );
+
 bool employeeCanAccessModule(AppUser? user, ModuleKey module) {
   if (user == null || user.role != AppRole.employee) return false;
   if (module == 'dashboard') return true;
+  if (module == 'payslips') return true;
+  if (module == 'payroll') return employeeDepartment(user) == 'hr';
   if (module == 'donations' &&
       RegExp(r'donation|finance|fundraising', caseSensitive: false)
           .hasMatch(user.roleLabel)) {

@@ -76,6 +76,27 @@ Inspection photos are limited to 10 MB per image.
 No Supabase project credentials or service-role key are needed in the mobile
 client for this feature.
 
+## Payroll Management and Payslips
+
+Payroll Management and Payslips use the configured Supabase project and the
+existing `payroll_runs`, `payroll_run_employees`,
+`employee_salary_structures`, and `payroll_documents` tables. Apply the CRM's
+existing `payroll_management.sql` first, then apply
+[`supabase/migrations/202612100001_payroll_mobile_access.sql`](supabase/migrations/202612100001_payroll_mobile_access.sql)
+to that same project. The mobile migration tightens payroll table access with
+role-aware RLS, restricts employee records to their own payslip data, adds
+payroll-run document metadata, and creates a private `payroll-documents`
+Storage bucket.
+
+Payroll drafts are built from active employees' saved salary structures;
+missing salary structures or unsupported deduction formulas are reported rather
+than estimated. Attendance, when available, is recorded in the payroll detail
+snapshot and does not change salary without a configured payroll rule. Runs
+remain drafts until HR explicitly processes them; marking a run paid requires a
+payment date and reference. HR can generate employee-level PDFs from processed
+runs. Employees see only payslips issued for their own employee identity, and
+PDF access is authorized by the private Storage policies.
+
 ## Contributors & Donations
 
 The mobile Donations area uses the app's existing Supabase client, signed-in

@@ -29,6 +29,8 @@ void main() {
       expect(modules, contains('leads'));
       expect(modules, contains('opportunities'));
       expect(modules, contains('orders'));
+      expect(modules, contains('payslips'));
+      expect(employeeCanAccessModule(user, 'payslips'), isTrue);
       expect(modules, isNot(contains('user-management')));
       expect(employeeCanAccessModule(user, 'leads'), isTrue);
       expect(employeeCanAccessModule(user, 'user-management'), isFalse);
@@ -66,9 +68,17 @@ void main() {
     test('unknown department gets restricted fallback modules', () {
       final user = employee(department: 'Astronomy', roleLabel: 'Analyst');
       final config = employeeDepartmentConfig(user);
-      expect(config.modules, equals(['activities']));
+      expect(config.modules, equals(['activities', 'payslips']));
       expect(employeeCanAccessModule(user, 'leads'), isFalse);
       expect(employeeCanAccessModule(user, 'activities'), isTrue);
+      expect(employeeCanAccessModule(user, 'payroll'), isFalse);
+    });
+
+    test('HR employees can manage payroll and all employees get payslips', () {
+      final user = employee(department: 'HR', roleLabel: 'HR Executive');
+      expect(employeeCanAccessModule(user, 'payslips'), isTrue);
+      expect(employeeCanAccessModule(user, 'payroll'), isTrue);
+      expect(employeeAllowedModules(user), contains('payroll'));
     });
 
     test('non-employees never receive employee module access', () {

@@ -334,6 +334,8 @@ class SettingsScreen extends StatelessWidget {
       [
         'HR & Employees',
         'Attendance',
+        'Payroll Management',
+        'Payslips',
         'Recruitment',
         'Templates',
         'SMS Campaigns',

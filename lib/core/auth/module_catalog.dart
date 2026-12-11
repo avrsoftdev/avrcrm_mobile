@@ -11,6 +11,8 @@ import '../../features/marketing/marketing_screen.dart';
 import '../../features/notifications/notifications_screen.dart';
 import '../../features/orders/orders_screen.dart';
 import '../../features/opportunities/opportunities_screen.dart';
+import '../../features/payroll/payroll_management_screen.dart';
+import '../../features/payroll/payslips_screen.dart';
 import '../../features/products/products_screen.dart';
 import '../../features/quality/quality_management_screen.dart';
 import '../../features/sales/invoices_screen.dart';
@@ -93,6 +95,16 @@ const Map<ModuleKey, ModuleMeta> kModuleCatalog = {
     title: 'Employees',
     icon: Icons.badge_outlined,
   ),
+  'payslips': ModuleMeta(
+    key: 'payslips',
+    title: 'Payslips',
+    icon: Icons.receipt_long_outlined,
+  ),
+  'payroll': ModuleMeta(
+    key: 'payroll',
+    title: 'Payroll Management',
+    icon: Icons.account_balance_wallet_outlined,
+  ),
   'inventory': ModuleMeta(
     key: 'inventory',
     title: 'Inventory',
@@ -143,6 +155,10 @@ Widget? buildModuleScreen(ModuleKey key) {
       return const MarketingScreen();
     case 'employees':
       return const EmployeesScreen();
+    case 'payslips':
+      return const PayslipsScreen();
+    case 'payroll':
+      return const PayrollManagementScreen();
     case 'inventory':
       return const InventoryScreen();
     case 'notifications':
