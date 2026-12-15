@@ -76,6 +76,19 @@ Inspection photos are limited to 10 MB per image.
 No Supabase project credentials or service-role key are needed in the mobile
 client for this feature.
 
+## Company Profile
+
+The mobile Company Profile page uses the existing Supabase `company_settings`
+rows and `company-assets` bucket used by the CRM. It is available to tenant
+admins and super admins from **More → Company Profile**. Apply
+[`supabase/migrations/202612110001_company_profile_admin_write.sql`](supabase/migrations/202612110001_company_profile_admin_write.sql)
+to the same Supabase project to restrict profile and logo writes to admins
+while retaining tenant-scoped reads. The migration assumes the CRM's existing
+`current_tenant_id()`, `current_app_role()`, and `is_super_admin()` helpers and
+the `company_settings` schema and `company-assets` bucket/policies are already
+installed. Apply the CRM's `company_settings_pan.sql` first if the `pan` column
+has not yet been added.
+
 ## Payroll Management and Payslips
 
 Payroll Management and Payslips use the configured Supabase project and the

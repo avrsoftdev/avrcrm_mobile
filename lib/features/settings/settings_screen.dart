@@ -8,6 +8,7 @@ import '../../core/theme/theme_provider.dart';
 import '../donations/donations_screen.dart';
 import '../support/support_screen.dart';
 import '../modules/product_modules_screen.dart';
+import 'company_profile_screen.dart';
 import '../settings/user_management_screen.dart';
 import '../../core/widgets/role_access_guard.dart';
 
@@ -99,6 +100,19 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
           if (isAdmin) ...[
+            _menuTile(
+              context,
+              Icons.business_outlined,
+              'Company Profile',
+              () => _push(
+                context,
+                const RoleAccessGuard(
+                  module: 'settings-admin',
+                  adminOnly: true,
+                  child: CompanyProfileScreen(),
+                ),
+              ),
+            ),
             _sectionLabel(context, 'CRM Website'),
             for (final section in _sidebarSections.entries)
               Container(
