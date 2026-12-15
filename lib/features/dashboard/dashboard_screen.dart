@@ -1,6 +1,7 @@
 import 'package:flutter/material.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:provider/provider.dart';
+import '../../core/auth/auth_provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_provider.dart';
 import '../../core/widgets/kpi_card.dart';
@@ -10,6 +11,7 @@ import '../../data/mock_data.dart';
 import '../donations/donations_screen.dart';
 import '../modules/product_modules_screen.dart';
 import '../settings/company_profile_screen.dart';
+import '../settings/company_profile_repository.dart';
 import '../settings/more_module_sections.dart';
 import '../settings/user_management_screen.dart';
 import '../support/support_screen.dart';
@@ -24,6 +26,28 @@ class DashboardScreen extends StatefulWidget {
 class _DashboardScreenState extends State<DashboardScreen> {
   String _period = 'monthly';
   String _salesperson = 'all';
+  String _companyName = '';
+
+  @override
+  void initState() {
+    super.initState();
+    _loadCompanyName();
+  }
+
+  Future<void> _loadCompanyName() async {
+    try {
+      final tenantId = context.read<AuthProvider>().user?.tenantId.trim();
+      if (tenantId == null || tenantId.isEmpty) return;
+      final profile = await CompanyProfileRepository().load(tenantId);
+      if (!mounted) return;
+      final companyName = profile.companyName.trim();
+      if (companyName.isNotEmpty) {
+        setState(() => _companyName = companyName);
+      }
+    } catch (_) {
+      // Keep the title empty if the company profile is not available yet.
+    }
+  }
 
   final List<Map<String, dynamic>> _salesOverview = [
     {'period': 'Jan', 'revenue': 1800000.0, 'target': 2000000.0, 'deals': 4.0},
@@ -180,8 +204,6 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    const user = MockData.currentUser;
-    final firstName = (user['name'] as String).split(' ').first;
     final shortcuts = <_HomeShortcut>[
       _HomeShortcut(
         label: 'Contributors & Donations',
@@ -251,16 +273,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
               crossAxisAlignment: CrossAxisAlignment.start,
               children: [
                 Text(
-                  'Good Morning, $firstName',
+                  _companyName.isEmpty ? 'Your Company' : _companyName,
                   style: const TextStyle(
                       fontSize: 18, fontWeight: FontWeight.w700),
-                ),
-                Text(
-                  "Here's what's happening with your business today",
-                  style: TextStyle(
-                    fontSize: 12,
-                    color: Theme.of(context).textTheme.bodySmall?.color,
-                  ),
                 ),
               ],
             ),
