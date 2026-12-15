@@ -4,8 +4,15 @@ import 'package:provider/provider.dart';
 import '../../core/theme/app_theme.dart';
 import '../../core/theme/theme_provider.dart';
 import '../../core/widgets/kpi_card.dart';
+import '../../core/widgets/role_access_guard.dart';
 import '../../core/widgets/status_badge.dart';
 import '../../data/mock_data.dart';
+import '../donations/donations_screen.dart';
+import '../modules/product_modules_screen.dart';
+import '../settings/company_profile_screen.dart';
+import '../settings/more_module_sections.dart';
+import '../settings/user_management_screen.dart';
+import '../support/support_screen.dart';
 
 class DashboardScreen extends StatefulWidget {
   const DashboardScreen({super.key});
@@ -56,10 +63,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
   ];
 
   final List<Map<String, dynamic>> _teamPerformance = [
-    {'employee': 'Arjun Mehta', 'leads': 48, 'deals': 12, 'revenue': 920000.0, 'conversion': 25.0},
-    {'employee': 'Priya Sharma', 'leads': 42, 'deals': 9, 'revenue': 780000.0, 'conversion': 21.4},
-    {'employee': 'Rahul Verma', 'leads': 38, 'deals': 7, 'revenue': 610000.0, 'conversion': 18.4},
-    {'employee': 'Sneha Patel', 'leads': 35, 'deals': 6, 'revenue': 540000.0, 'conversion': 17.1},
+    {
+      'employee': 'Arjun Mehta',
+      'leads': 48,
+      'deals': 12,
+      'revenue': 920000.0,
+      'conversion': 25.0
+    },
+    {
+      'employee': 'Priya Sharma',
+      'leads': 42,
+      'deals': 9,
+      'revenue': 780000.0,
+      'conversion': 21.4
+    },
+    {
+      'employee': 'Rahul Verma',
+      'leads': 38,
+      'deals': 7,
+      'revenue': 610000.0,
+      'conversion': 18.4
+    },
+    {
+      'employee': 'Sneha Patel',
+      'leads': 35,
+      'deals': 6,
+      'revenue': 540000.0,
+      'conversion': 17.1
+    },
   ];
 
   // Local formatter so we don't depend on Formatters.compactINR existing
@@ -126,7 +157,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          Text(title, style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
+          Text(title,
+              style:
+                  const TextStyle(fontWeight: FontWeight.w600, fontSize: 15)),
           if (subtitle != null) ...[
             const SizedBox(height: 2),
             Text(
@@ -147,8 +180,64 @@ class _DashboardScreenState extends State<DashboardScreen> {
   @override
   Widget build(BuildContext context) {
     final isDark = Theme.of(context).brightness == Brightness.dark;
-    final user = MockData.currentUser;
+    const user = MockData.currentUser;
     final firstName = (user['name'] as String).split(' ').first;
+    final shortcuts = <_HomeShortcut>[
+      _HomeShortcut(
+        label: 'Contributors & Donations',
+        icon: Icons.volunteer_activism_outlined,
+        onTap: () => _push(
+          context,
+          const RoleAccessGuard(
+            module: 'donations',
+            child: DonationsScreen(),
+          ),
+        ),
+      ),
+      _HomeShortcut(
+        label: 'Company Profile',
+        icon: Icons.business_outlined,
+        onTap: () => _push(
+          context,
+          const RoleAccessGuard(
+            module: 'settings-admin',
+            adminOnly: true,
+            child: CompanyProfileScreen(),
+          ),
+        ),
+      ),
+      _HomeShortcut(
+        label: 'All Products & Modules',
+        icon: Icons.apps_rounded,
+        onTap: () => _push(
+          context,
+          const RoleAccessGuard(
+            module: 'product-modules',
+            adminOnly: true,
+            child: ProductModulesScreen(),
+          ),
+        ),
+      ),
+      _HomeShortcut(
+        label: 'Users & Roles',
+        icon: Icons.manage_accounts_outlined,
+        onTap: () => _push(
+          context,
+          const RoleAccessGuard(
+            module: 'user-management',
+            adminOnly: true,
+            child: UserManagementScreen(),
+          ),
+        ),
+      ),
+      for (final section in moreModuleSections.entries)
+        for (final item in section.value.$2)
+          _HomeShortcut(
+            label: item,
+            icon: section.value.$1,
+            onTap: () => _openMoreModule(context, section.key, item),
+          ),
+    ];
 
     return Scaffold(
       body: CustomScrollView(
@@ -163,7 +252,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
               children: [
                 Text(
                   'Good Morning, $firstName',
-                  style: const TextStyle(fontSize: 18, fontWeight: FontWeight.w700),
+                  style: const TextStyle(
+                      fontSize: 18, fontWeight: FontWeight.w700),
                 ),
                 Text(
                   "Here's what's happening with your business today",
@@ -177,7 +267,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
             actions: [
               IconButton(
                 onPressed: () => context.read<ThemeProvider>().toggle(),
-                icon: Icon(isDark ? Icons.light_mode_rounded : Icons.dark_mode_rounded),
+                icon: Icon(isDark
+                    ? Icons.light_mode_rounded
+                    : Icons.dark_mode_rounded),
               ),
               IconButton(
                 onPressed: () {},
@@ -192,6 +284,34 @@ class _DashboardScreenState extends State<DashboardScreen> {
               const SizedBox(width: 4),
             ],
           ),
+
+          SliverToBoxAdapter(
+            child: Padding(
+              padding: const EdgeInsets.fromLTRB(16, 8, 16, 12),
+              child: Text(
+                'Quick access',
+                style: Theme.of(context).textTheme.titleMedium?.copyWith(
+                      fontWeight: FontWeight.w700,
+                    ),
+              ),
+            ),
+          ),
+          SliverPadding(
+            padding: const EdgeInsets.symmetric(horizontal: 16),
+            sliver: SliverGrid(
+              delegate: SliverChildBuilderDelegate(
+                (context, index) => _shortcutTile(context, shortcuts[index]),
+                childCount: shortcuts.length,
+              ),
+              gridDelegate: const SliverGridDelegateWithFixedCrossAxisCount(
+                crossAxisCount: 4,
+                crossAxisSpacing: 10,
+                mainAxisSpacing: 10,
+                mainAxisExtent: 100,
+              ),
+            ),
+          ),
+          const SliverToBoxAdapter(child: SizedBox(height: 20)),
 
           // ── Body ────────────────────────────────────────────────
           // ignore: prefer_const_constructors
@@ -323,7 +443,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                           show: true,
                           drawVerticalLine: false,
                           getDrawingHorizontalLine: (v) => FlLine(
-                            color: isDark ? const Color(0xFF1E293B) : Colors.grey.shade200,
+                            color: isDark
+                                ? const Color(0xFF1E293B)
+                                : Colors.grey.shade200,
                             strokeWidth: 1,
                             dashArray: [4, 4],
                           ),
@@ -361,8 +483,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               },
                             ),
                           ),
-                          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                          topTitles: const AxisTitles(
+                              sideTitles: SideTitles(showTitles: false)),
+                          rightTitles: const AxisTitles(
+                              sideTitles: SideTitles(showTitles: false)),
                         ),
                         borderData: FlBorderData(show: false),
                         lineBarsData: [
@@ -371,7 +495,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             spots: _salesOverview
                                 .asMap()
                                 .entries
-                                .map((e) => FlSpot(e.key.toDouble(), e.value['revenue'] as double))
+                                .map((e) => FlSpot(e.key.toDouble(),
+                                    e.value['revenue'] as double))
                                 .toList(),
                             isCurved: true,
                             color: AppTheme.primary,
@@ -387,7 +512,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             spots: _salesOverview
                                 .asMap()
                                 .entries
-                                .map((e) => FlSpot(e.key.toDouble(), e.value['target'] as double))
+                                .map((e) => FlSpot(e.key.toDouble(),
+                                    e.value['target'] as double))
                                 .toList(),
                             isCurved: true,
                             color: Colors.grey,
@@ -422,7 +548,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                         : 'Deals';
                                 return LineTooltipItem(
                                   '$label\n${_inr(s.y)}',
-                                  const TextStyle(fontSize: 11, color: Colors.white),
+                                  const TextStyle(
+                                      fontSize: 11, color: Colors.white),
                                 );
                               }).toList();
                             },
@@ -479,13 +606,17 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   s['name'] as String,
                                   style: TextStyle(
                                     fontSize: 12,
-                                    color: Theme.of(context).textTheme.bodySmall?.color,
+                                    color: Theme.of(context)
+                                        .textTheme
+                                        .bodySmall
+                                        ?.color,
                                   ),
                                 ),
                               ),
                               Text(
                                 '${s['value']}',
-                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                                style: const TextStyle(
+                                    fontSize: 12, fontWeight: FontWeight.w600),
                               ),
                             ],
                           ),
@@ -521,7 +652,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               children: [
                                 Text(
                                   stage['stage'] as String,
-                                  style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                                  style: const TextStyle(
+                                      fontSize: 12,
+                                      fontWeight: FontWeight.w600),
                                 ),
                                 Row(
                                   children: [
@@ -529,7 +662,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                       '${stage['count']} leads',
                                       style: TextStyle(
                                         fontSize: 11,
-                                        color: Theme.of(context).textTheme.bodySmall?.color,
+                                        color: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.color,
                                       ),
                                     ),
                                     const SizedBox(width: 8),
@@ -539,7 +675,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                         fontSize: 11,
                                         fontWeight: FontWeight.w600,
                                         color: i == 0
-                                            ? Theme.of(context).textTheme.bodySmall?.color
+                                            ? Theme.of(context)
+                                                .textTheme
+                                                .bodySmall
+                                                ?.color
                                             : AppTheme.success,
                                       ),
                                     ),
@@ -555,7 +694,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   Container(
                                     height: 26,
                                     width: double.infinity,
-                                    color: isDark ? const Color(0xFF1E293B) : Colors.grey.shade200,
+                                    color: isDark
+                                        ? const Color(0xFF1E293B)
+                                        : Colors.grey.shade200,
                                   ),
                                   FractionallySizedBox(
                                     widthFactor: fill / 100,
@@ -608,7 +749,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               getTitlesWidget: (v, _) {
                                 final i = v.toInt();
                                 if (i >= 0 && i < _revenueByProduct.length) {
-                                  final name = _revenueByProduct[i]['product'] as String;
+                                  final name =
+                                      _revenueByProduct[i]['product'] as String;
                                   return Padding(
                                     padding: const EdgeInsets.only(top: 6),
                                     child: Text(
@@ -635,14 +777,18 @@ class _DashboardScreenState extends State<DashboardScreen> {
                               },
                             ),
                           ),
-                          topTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
-                          rightTitles: const AxisTitles(sideTitles: SideTitles(showTitles: false)),
+                          topTitles: const AxisTitles(
+                              sideTitles: SideTitles(showTitles: false)),
+                          rightTitles: const AxisTitles(
+                              sideTitles: SideTitles(showTitles: false)),
                         ),
                         gridData: FlGridData(
                           show: true,
                           drawVerticalLine: false,
                           getDrawingHorizontalLine: (v) => FlLine(
-                            color: isDark ? const Color(0xFF1E293B) : Colors.grey.shade200,
+                            color: isDark
+                                ? const Color(0xFF1E293B)
+                                : Colors.grey.shade200,
                             strokeWidth: 1,
                             dashArray: [4, 4],
                           ),
@@ -656,7 +802,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 toY: e.value['revenue'] as double,
                                 color: AppTheme.primary,
                                 width: 18,
-                                borderRadius: const BorderRadius.vertical(top: Radius.circular(4)),
+                                borderRadius: const BorderRadius.vertical(
+                                    top: Radius.circular(4)),
                               ),
                             ],
                           );
@@ -682,28 +829,39 @@ class _DashboardScreenState extends State<DashboardScreen> {
                       dataRowMaxHeight: 52,
                       columns: const [
                         DataColumn(
-                          label: Text('Employee', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                          label: Text('Employee',
+                              style: TextStyle(
+                                  fontSize: 11, fontWeight: FontWeight.w600)),
                         ),
                         DataColumn(
-                          label: Text('Leads', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                          label: Text('Leads',
+                              style: TextStyle(
+                                  fontSize: 11, fontWeight: FontWeight.w600)),
                           numeric: true,
                         ),
                         DataColumn(
-                          label: Text('Deals', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                          label: Text('Deals',
+                              style: TextStyle(
+                                  fontSize: 11, fontWeight: FontWeight.w600)),
                           numeric: true,
                         ),
                         DataColumn(
-                          label: Text('Revenue', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                          label: Text('Revenue',
+                              style: TextStyle(
+                                  fontSize: 11, fontWeight: FontWeight.w600)),
                           numeric: true,
                         ),
                         DataColumn(
-                          label: Text('Conv.', style: TextStyle(fontSize: 11, fontWeight: FontWeight.w600)),
+                          label: Text('Conv.',
+                              style: TextStyle(
+                                  fontSize: 11, fontWeight: FontWeight.w600)),
                           numeric: true,
                         ),
                       ],
                       rows: _teamPerformance.map((emp) {
                         final name = emp['employee'] as String;
-                        final initials = name.split(' ').map((n) => n[0]).join();
+                        final initials =
+                            name.split(' ').map((n) => n[0]).join();
                         final conv = emp['conversion'] as double;
                         return DataRow(
                           cells: [
@@ -712,10 +870,11 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 children: [
                                   CircleAvatar(
                                     radius: 14,
-                                    backgroundColor: AppTheme.primary.withValues(alpha: 0.12),
+                                    backgroundColor: AppTheme.primary
+                                        .withValues(alpha: 0.12),
                                     child: Text(
                                       initials,
-                                      style: TextStyle(
+                                      style: const TextStyle(
                                         fontSize: 10,
                                         fontWeight: FontWeight.w700,
                                         color: AppTheme.primary,
@@ -723,16 +882,22 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                     ),
                                   ),
                                   const SizedBox(width: 8),
-                                  Text(name, style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w500)),
+                                  Text(name,
+                                      style: const TextStyle(
+                                          fontSize: 12,
+                                          fontWeight: FontWeight.w500)),
                                 ],
                               ),
                             ),
-                            DataCell(Text('${emp['leads']}', style: const TextStyle(fontSize: 12))),
-                            DataCell(Text('${emp['deals']}', style: const TextStyle(fontSize: 12))),
+                            DataCell(Text('${emp['leads']}',
+                                style: const TextStyle(fontSize: 12))),
+                            DataCell(Text('${emp['deals']}',
+                                style: const TextStyle(fontSize: 12))),
                             DataCell(
                               Text(
                                 _compactINR(emp['revenue'] as double),
-                                style: const TextStyle(fontSize: 12, fontWeight: FontWeight.w600),
+                                style: const TextStyle(
+                                    fontSize: 12, fontWeight: FontWeight.w600),
                               ),
                             ),
                             DataCell(
@@ -743,7 +908,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                   fontWeight: FontWeight.w600,
                                   color: conv >= 17
                                       ? AppTheme.success
-                                      : Theme.of(context).textTheme.bodySmall?.color,
+                                      : Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.color,
                                 ),
                               ),
                             ),
@@ -781,7 +949,8 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 color: AppTheme.primary.withValues(alpha: 0.1),
                                 borderRadius: BorderRadius.circular(12),
                               ),
-                              child: Icon(icon, size: 18, color: AppTheme.primary),
+                              child:
+                                  Icon(icon, size: 18, color: AppTheme.primary),
                             ),
                             const SizedBox(width: 12),
                             Expanded(
@@ -790,7 +959,9 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                 children: [
                                   Text(
                                     f.lead,
-                                    style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                                    style: const TextStyle(
+                                        fontWeight: FontWeight.w600,
+                                        fontSize: 13),
                                     maxLines: 1,
                                     overflow: TextOverflow.ellipsis,
                                   ),
@@ -798,7 +969,10 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                     '${f.type} · ${f.time} · ${f.company}',
                                     style: TextStyle(
                                       fontSize: 11,
-                                      color: Theme.of(context).textTheme.bodySmall?.color,
+                                      color: Theme.of(context)
+                                          .textTheme
+                                          .bodySmall
+                                          ?.color,
                                     ),
                                   ),
                                 ],
@@ -835,20 +1009,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
                                     width: 32,
                                     height: 32,
                                     decoration: BoxDecoration(
-                                      color: isDark ? const Color(0xFF1E293B) : Colors.grey.shade100,
+                                      color: isDark
+                                          ? const Color(0xFF1E293B)
+                                          : Colors.grey.shade100,
                                       shape: BoxShape.circle,
                                       border: Border.all(
-                                        color: Theme.of(context).scaffoldBackgroundColor,
+                                        color: Theme.of(context)
+                                            .scaffoldBackgroundColor,
                                         width: 2,
                                       ),
                                     ),
-                                    child: const Icon(Icons.history_rounded, size: 14),
+                                    child: const Icon(Icons.history_rounded,
+                                        size: 14),
                                   ),
                                   if (!isLast)
                                     Expanded(
                                       child: Container(
                                         width: 2,
-                                        color: isDark ? const Color(0xFF1E293B) : Colors.grey.shade200,
+                                        color: isDark
+                                            ? const Color(0xFF1E293B)
+                                            : Colors.grey.shade200,
                                       ),
                                     ),
                                 ],
@@ -857,20 +1037,26 @@ class _DashboardScreenState extends State<DashboardScreen> {
                             const SizedBox(width: 10),
                             Expanded(
                               child: Padding(
-                                padding: EdgeInsets.only(bottom: isLast ? 0 : 16),
+                                padding:
+                                    EdgeInsets.only(bottom: isLast ? 0 : 16),
                                 child: Column(
                                   crossAxisAlignment: CrossAxisAlignment.start,
                                   children: [
                                     Text(
                                       a.title,
-                                      style: const TextStyle(fontWeight: FontWeight.w600, fontSize: 13),
+                                      style: const TextStyle(
+                                          fontWeight: FontWeight.w600,
+                                          fontSize: 13),
                                     ),
                                     const SizedBox(height: 2),
                                     Text(
                                       '${a.user} · ${a.time}',
                                       style: TextStyle(
                                         fontSize: 11,
-                                        color: Theme.of(context).textTheme.bodySmall?.color,
+                                        color: Theme.of(context)
+                                            .textTheme
+                                            .bodySmall
+                                            ?.color,
                                       ),
                                     ),
                                   ],
@@ -890,4 +1076,86 @@ class _DashboardScreenState extends State<DashboardScreen> {
       ),
     );
   }
+
+  Widget _shortcutTile(BuildContext context, _HomeShortcut shortcut) {
+    final isDark = Theme.of(context).brightness == Brightness.dark;
+    return Material(
+      color: Theme.of(context).cardTheme.color,
+      shape: RoundedRectangleBorder(
+        borderRadius: BorderRadius.circular(14),
+        side: BorderSide(
+          color: isDark ? const Color(0xFF1E293B) : Colors.grey.shade200,
+        ),
+      ),
+      clipBehavior: Clip.antiAlias,
+      child: InkWell(
+        onTap: shortcut.onTap,
+        child: Padding(
+          padding: const EdgeInsets.symmetric(horizontal: 4, vertical: 8),
+          child: Column(
+            mainAxisAlignment: MainAxisAlignment.center,
+            children: [
+              Container(
+                width: 40,
+                height: 40,
+                decoration: BoxDecoration(
+                  color: AppTheme.primary.withValues(alpha: 0.12),
+                  borderRadius: BorderRadius.circular(12),
+                ),
+                child: Icon(
+                  shortcut.icon,
+                  color: AppTheme.primary,
+                  size: 22,
+                ),
+              ),
+              const SizedBox(height: 6),
+              Text(
+                shortcut.label,
+                maxLines: 2,
+                overflow: TextOverflow.ellipsis,
+                textAlign: TextAlign.center,
+                style: const TextStyle(
+                  fontSize: 10,
+                  fontWeight: FontWeight.w500,
+                  height: 1.15,
+                ),
+              ),
+            ],
+          ),
+        ),
+      ),
+    );
+  }
+
+  void _openMoreModule(BuildContext context, String section, String item) {
+    if (section == 'Insights & Platform' && item == 'Support') {
+      _push(context, const SupportScreen());
+      return;
+    }
+
+    final screen = const ProductModulesScreen().sidebarScreenFor(section, item);
+    if (screen == null) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('$item is coming soon.')),
+      );
+      return;
+    }
+    _push(context, screen);
+  }
+
+  void _push(BuildContext context, Widget page) {
+    Navigator.of(context).push(MaterialPageRoute(builder: (_) => page));
+  }
+}
+
+class _HomeShortcut {
+  const _HomeShortcut({
+    required this.label,
+    required this.icon,
+    required this.onTap,
+  });
+
+  final String label;
+  final IconData icon;
+  final VoidCallback onTap;
 }
